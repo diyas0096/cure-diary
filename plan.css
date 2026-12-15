@@ -1,0 +1,55 @@
+.plan-page .plan-block { margin-bottom: 16px; }
+.plan-page .plan-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }
+.plan-page .plan-head h2 { margin: 0; font-size: clamp(19px, 3vw, 24px); }
+.plan-page .plan-add { display: grid; place-items: center; flex: 0 0 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--cher); cursor: pointer; }
+.plan-page .plan-add:hover, .plan-page .plan-add:focus-visible { background: var(--tr); }
+.plan-page .plan-stats, .plan-page .plan-profile { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.plan-page .plan-stats { padding: 10px 0 16px; }
+.plan-page .plan-stat { min-width: 0; padding: 12px; border-radius: 15px; background: var(--tl); color: var(--ink); }
+.plan-page .plan-stat:nth-child(2) { background: var(--ts); }
+.plan-page .plan-stat:nth-child(3) { background: var(--tb); }
+.plan-page .plan-stat h3 { margin: 0 0 8px; font: 600 14px/1.3 Manrope,system-ui,sans-serif; }
+.plan-page .plan-stat strong { display: block; line-height: 1.22; font-size: clamp(18px,3vw,28px); overflow-wrap: normal; }
+.plan-page .plan-stat strong small, .plan-page .plan-profile dd small { font-size: .53em; font-weight: 600; }
+.plan-page .plan-stat .mut { display: block; font-size: 12px; margin-top: 6px; color: var(--ink); }
+.plan-page .plan-stat progress { display: block; width: 100%; height: 5px; margin: 8px 0; accent-color: var(--cher); border: 0; border-radius: 5px; overflow: hidden; background: var(--card); }
+.plan-page .plan-stat progress::-webkit-progress-bar { border-radius: 5px; background: var(--card); }
+.plan-page .plan-stat progress::-webkit-progress-value { border-radius: 5px; background: var(--cher); }
+.plan-page .plan-stat progress::-moz-progress-bar { border-radius: 5px; background: var(--cher); }
+.plan-page .plan-profile { margin: 0; padding: 12px 0; border-top: 1px solid var(--line); }
+.plan-page .plan-profile dt { color: var(--mut); font-size: 12px; }
+.plan-page .plan-profile dd { font-size: 18px; font-weight: 700; margin: 2px 0 0; }
+.plan-page .plan-profile dd small { font-size: 11px; }
+.plan-page .plan-columns { display: grid; grid-template-columns: 1fr; align-items: start; gap: 0; }
+.plan-page .plan-list { list-style: none; padding: 0; margin: 0 0 8px; }
+.plan-page .plan-list li { display: flex; align-items: flex-start; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+.plan-page .plan-item { flex: 1; min-width: 0; }
+.plan-page .plan-item time, .plan-page .plan-note-kind { font: 600 12px/1.4 'IBM Plex Mono',monospace; color: var(--cher); }
+.plan-page .plan-item p { margin: 3px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.plan-page .plan-list .ghost { min-height: 38px; padding: 0 4px; font-size: 12px; }
+.plan-page .plan-check { display: grid; place-items: center; flex: 0 0 36px; height: 40px; border: 0; background: transparent; cursor: pointer; }
+.plan-page .plan-check span { display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--mut); border-radius: 50%; color: #fff; font-size: 15px; }
+.plan-page .plan-check[aria-pressed="true"] span { border-color: var(--btn); background: var(--btn); }
+.plan-page .plan-done .plan-item p { color: var(--mut); }
+.plan-page .plan-empty { color: var(--mut); font-size: 13px; margin: 6px 0 18px; }
+.plan-page .plan-band-link { width: 100%; border-top: 1px solid var(--line); border-radius: 0; justify-content: flex-start; }
+.plan-page .plan-band-link svg:last-child { margin-left: auto; }
+.plan-page .plan-form { display: grid; gap: 12px; margin: 6px 0 14px; padding: 16px 0; border-top: 1px solid var(--line); }
+.plan-page .plan-form h3 { margin: 0; }
+.plan-page .plan-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(190px,100%),1fr)); gap: 12px; align-items: end; }
+.plan-page .plan-form label { display: grid; gap: 6px; font: 600 13px/1.4 Manrope,system-ui,sans-serif; color: var(--ink); }
+.plan-page .plan-form input, .plan-page .plan-form select, .plan-page .plan-form textarea { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--line); border-radius: 11px; background: var(--bg); color: var(--ink); padding: 8px 10px; font: 500 16px/1.4 Manrope,system-ui,sans-serif; }
+.plan-page .plan-form textarea { resize: vertical; }
+.plan-page :is(input,textarea,select,button):focus-visible { outline: 2px solid var(--cher); outline-offset: 2px; }
+.plan-page .plan-actions { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+.plan-page .plan-actions .btn { margin: 0; }
+.plan-page .plan-delete { margin-left: auto; color: var(--err); }
+@media (min-width: 1050px) {
+  .plan-page .plan-columns { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+}
+@media (max-width: 430px) {
+  .plan-page .plan-stats, .plan-page .plan-profile { gap: 5px; }
+  .plan-page .plan-stat { padding: 10px 7px; }
+  .plan-page .plan-stat strong { font-size: 17px; overflow-wrap: anywhere; }
+  .plan-page .plan-stat small { display: inline-block; }
+}

@@ -1,0 +1,55 @@
+.band-page{--band-radius:18px}
+.band-hero{margin:0 0 14px;border:1px solid var(--line);border-radius:var(--band-radius);overflow:hidden;background:var(--card)}
+.band-photo{position:relative;isolation:isolate;overflow:hidden;background:#f0e9df}
+.band-photo img{display:block;width:100%;height:clamp(155px,30vh,232px);object-fit:contain}
+.band-signal-wave{position:absolute;top:39%;left:41%;width:26%;aspect-ratio:1;border:3px solid #982b3a;border-radius:50%;opacity:0;pointer-events:none;transform:translate(-50%,-50%)}
+.band-ringing .band-signal-wave{animation:band-ping 1.05s ease-out 3}
+.band-ringing .band-photo img{animation:band-vibrate .65s ease 4}
+@keyframes band-ping{from{opacity:.92;transform:translate(-50%,-50%) scale(.85)}to{opacity:0;transform:translate(-50%,-50%) scale(2.35)}}
+@keyframes band-vibrate{0%,60%,100%{transform:translateX(0)}15%,45%{transform:translateX(-3px)}30%{transform:translateX(3px)}}
+.band-caption{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:14px 16px}
+.band-model{min-width:0}
+.band-model h1{font-size:clamp(19px,5.4vw,24px);line-height:1.1;margin-top:4px;overflow-wrap:anywhere}
+.band-status{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:12px;color:var(--mut)}
+.band-status::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.band-status.is-paired{color:var(--ink)}
+.band-status.is-paired::before{background:#4a8668}
+.band-explain{margin:0 0 14px}
+.band-scanning,.band-discovery>span{display:flex;align-items:center;justify-content:center;gap:9px}
+.band-scanning .spin{margin:0;width:24px;height:24px}
+.band-discovery{display:grid;gap:13px;padding:16px}
+.band-discovery>span{justify-content:flex-start;font-weight:700}
+.band-readings dl{margin:0}
+.band-readings dl>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 0}
+.band-readings dl>div+div{border-top:1px dashed var(--line)}
+.band-readings dt{color:var(--mut);font-size:13px}
+.band-readings dd{margin:0;display:flex;align-items:center;gap:8px;text-align:right;font-size:14px;font-weight:700}
+.band-battery{position:relative;display:inline-flex;width:24px;height:12px;border:1px solid currentColor;padding:1px;border-radius:3px}
+.band-battery::after{content:'';position:absolute;right:-3px;top:3px;width:2px;height:4px;background:currentColor;border-radius:1px}
+.band-battery i{border-radius:1px;background:currentColor}
+.band-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.band-actions .band-action{min-height:48px;padding:6px;gap:6px;font-size:13px;line-height:1.25}
+.band-signal-status:not(:empty){margin:-3px 0 12px}
+.band-inbox{padding:15px}
+.band-inbox[hidden]{display:none}
+.band-inbox h2{margin:0 0 12px;font-size:19px}
+.band-display{border:3px solid #51464a;border-radius:21px;padding:14px 16px;background:#201e22;color:#fffbf6;box-shadow:inset 0 0 0 1px #776c6f}
+.band-display-label{font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#d4b9bd}
+.band-display-time{display:block;margin:4px 0 5px;font:500 26px/1.2 'IBM Plex Mono',monospace}
+.band-display-text{margin:0;color:#fffbf6;white-space:pre-wrap;overflow-wrap:anywhere}
+.band-inbox .band-reveal{padding:0 4px}
+.band-reminders{padding:0;margin:10px 0 0;list-style:none;display:grid;gap:4px}
+.band-reminder{display:flex;width:100%;align-items:center;gap:10px;min-height:44px;padding:7px 10px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.band-reminder time{color:var(--bor);font:600 13px 'IBM Plex Mono',monospace}
+.band-reminder span{flex:1;min-width:0;overflow-wrap:anywhere}
+.band-reminder small{color:var(--mut);font-size:11px}
+.band-reminder[aria-pressed="true"]{background:var(--tr);border-color:var(--cher)}
+.band-unpair{display:flex;justify-content:center;width:100%;margin-top:5px;color:var(--err)}
+@media(max-width:335px){.band-caption{align-items:flex-start;flex-direction:column}.band-actions{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.band-ringing .band-photo img,.band-ringing .band-signal-wave,.band-scanning .spin{animation:none}.band-ringing .band-signal-wave{opacity:.85}}
+
+@media (min-width: 900px) {
+  .band-hero {display: grid; grid-template-columns: minmax(220px, 340px) minmax(0, 1fr);}
+  .band-photo img {height: auto; aspect-ratio: 3 / 2; object-fit: cover;}
+  .band-caption {flex-direction: column; align-items: flex-start; justify-content: center; padding: 24px; gap: 14px;}
+}
