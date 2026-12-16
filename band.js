@@ -1,152 +1,164 @@
-(() => {
+(function bandModule() {
   'use strict';
 
-  let stopSignal;
+  let inboxOpen = false;
+  let selectedId = null;
+  let revealedId = null;
+  const icon = (name, size) => window.CurePulse.icon(name, size);
 
-  function lastSync(device) {
-    if (!device?.sync) return 'Ещё не было';
-    const date = new Date(device.sync);
-    if (!Number.isFinite(date.getTime())) return 'Ещё не было';
-    return date.toLocaleString('ru-RU', {
-      day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
-    });
+  function modelName(device = S.data?.d) {
+    return device?.name && device.name !== 'Cure Band 4F2A' ? device.name : 'Pulse Band';
   }
 
-  function render() {
+  function lastSync(stamp) {
+    const date = new Date(stamp);
+    if (!stamp || !Number.isFinite(date.getTime())) return '—';
+    if (date.toDateString() === new Date().toDateString()) return tm(stamp);
+    return date.toLocaleString('ru-RU', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+  }
+
+  function readings(paired) {
+    const metrics = [
+      ['pulse', 'Пульс', 'pulse', value => `${ru(value)} уд/мин`],
+      ['sleep', 'Сон', 'moon', hm],
+      ['steps', 'Шаги', 'steps', ru]
+    ];
+    return `<section class="band-today" aria-labelledby="band-today"><h2 id="band-today">Сегодня</h2>
+      <ul class="band-metrics">${metrics.map(([key,label,glyph,format]) => {
+        const values = paired ? series(key) : [];
+        const current = values[values.length - 1];
+        return `<li class="band-${key}"><span class="band-glyph">${icon(glyph,19)}</span>
+          <strong>${label}</strong><span class="band-trend" title="Динамика за неделю">${spark(values)}</span>
+          <b>${Number.isFinite(current) ? format(current) : '—'}</b></li>`;
+      }).join('')}</ul></section>`;
+  }
+
+  function controls(paired) {
+    if (!paired) {
+      if (S.scan === 1) return '<p class="band-scanning" role="status"><span class="spin"></span>Поиск виртуального браслета…</p>';
+      if (S.scan === 2) return `<button class="band-primary" data-pair>${icon('bt')} Подключить Pulse Band</button>`;
+      return `<button class="band-primary" data-scan>${icon('bt')} Подключить браслет</button>`;
+    }
+    return `<button class="band-primary" data-band-find>${icon('signal')} Найти браслет</button>
+      <button class="band-unpair" data-unpair>Отключить браслет</button>
+      <dialog class="band-dialog" aria-labelledby="band-signal-title">
+        <div class="band-rings"><span>${icon('signal',45)}</span></div>
+        <h2 id="band-signal-title">Браслет подаёт сигнал</h2>
+        <p>Экран ${esc(modelName())} мигает.<br>Остановите сигнал, когда найдёте его.</p>
+        <button class="band-primary" type="button" data-band-stop autofocus>Остановить сигнал</button>
+      </dialog>`;
+  }
+
+  function dashboard() {
     const device = S.data.d;
     const paired = Boolean(device?.on);
-    const model = paired && device.name ? device.name : 'Cure Band 4F2A';
-    const charge = Math.min(100, Math.max(0, Number(device?.bat) || 0));
-    const hero = `<figure class="band-hero">
-      <div class="band-photo">
-        <img src="assets/cure-band.webp" alt="Модель виртуального фитнес-браслета Cure Band">
-        <span class="band-signal-wave" aria-hidden="true"></span>
-      </div>
-      <figcaption class="band-caption">
-        <div class="band-model"><p class="mut">Виртуальный браслет</p><h1>${esc(model)}</h1></div>
-        <span class="band-status${paired ? ' is-paired' : ''}">${paired ? 'Подключён' : 'Отключён'}</span>
-      </figcaption>
-    </figure>`;
-    if (!paired) {
-      let discovery;
-      if (S.scan === 1) {
-        discovery = '<div class="band-scanning" role="status"><div class="spin"></div>Поиск виртуального браслета…</div>';
-      } else if (S.scan === 2) {
-        discovery = `<div class="card band-discovery"><span>${ic('watch')} Найден Cure Band 4F2A</span>
-          <button class="btn w" type="button" data-pair>Подключить ${ic('check')}</button></div>`;
-      } else {
-        discovery = `<button class="btn w" type="button" data-scan>${ic('bt')} Найти браслет</button>`;
-      }
-      return `<main class="band-page">${hdr(['Мой браслет',S.deviceBack||'prof'])}${hero}
-        <p class="band-explain mut">В деморежиме браслет имитирует пульс, сон и шаги.</p>${discovery}</main>`;
-    }
+    const battery = Math.round(Math.min(100,Math.max(0, Number(device?.bat) || 0)));
+    const syncText = paired ? lastSync(device.sync) : '—';
+    return `<main class="band-page pulse-page">
+      <div class="band-heading"><button class="band-circle" aria-label="Назад" data-pulse-back>${icon('back')}</button>
+        <h1>Мой браслет</h1>
+        ${paired ? `<button class="band-bell" aria-label="Уведомления" title="Уведомления" data-band-notifications>${icon('bell')}</button>` : ''}
+        ${window.CurePulse.themeButton()}</div>
+      <div class="band-product"><img class="band-photo" src="assets/pulse-band.png" alt="Виртуальный фитнес-браслет Pulse Band" width="350" height="232">
+        <div class="band-product-info"><div class="band-model"><h2>${esc(modelName(device))}</h2>
+          <span class="band-status${paired?' is-paired':''}">${paired?'Подключён':'Отключён'}</span></div>
+          <p>Виртуальный браслет</p>
+          <div class="band-state">
+            <span class="band-charge" aria-label="Заряд ${paired ? battery+'%' : 'неизвестен'}"><i aria-hidden="true"><b style="width:${paired?battery:0}%"></b></i>
+              ${paired?battery+'%':'—'}</span>
+            <button type="button" ${paired?'data-sync':'disabled'} aria-label="Синхронизировать. Последняя синхронизация: ${syncText}" title="Синхронизировать">
+              ${icon('refresh',20)} <span>Синхронизация</span><strong>${syncText}</strong></button>
+          </div></div></div>
+      ${readings(paired)}<div class="band-controls">${controls(paired)}</div></main>`;
+  }
 
-    return `<main class="band-page">${hdr(['Мой браслет',S.deviceBack||'prof'])}${hero}
-      <div class="card band-readings"><dl>
-        <div><dt>Заряд</dt><dd><span class="band-battery" aria-hidden="true"><i style="width:${charge}%"></i></span>${charge}%</dd></div>
-        <div><dt>Последняя синхронизация</dt><dd>${lastSync(device)}</dd></div>
-      </dl></div>
-      <div class="band-actions">
-        <button class="btn o band-action" type="button" data-band-find>${ic('bt')} Найти браслет</button>
-        <button class="btn o band-action" type="button" data-band-notifications aria-expanded="false" aria-controls="band-notifications">${ic('book')} Уведомления</button>
-      </div>
-      <p class="mut band-signal-status" role="status" data-band-signal></p>
-      <section class="card band-inbox" id="band-notifications" hidden aria-label="Уведомления браслета"></section>
-      <button class="btn w" type="button" data-sync>${ic('refresh')} Синхронизировать</button>
-      <button class="ghost band-unpair" type="button" data-unpair>Отключить браслет</button>
+  function inboxMarkup() {
+    const now = new Date();
+    const reminders = window.CurePlan.remindersForToday(S.data, now);
+    const privatePreview = S.data.s?.hide === true;
+    if (!reminders.some(item=>item.id===selectedId)) {
+      const t = tm(now);
+      selectedId = (reminders.find(item=>!item.done && item.time>=t) || reminders.find(item=>!item.done) || reminders[0])?.id || null;
+      revealedId = null;
+    }
+    return `<main class="band-page pulse-page band-inbox">
+      <div class="band-inbox-bar">${window.CurePulse.header('Уведомления')}<button type="button" class="band-circle" data-band-add aria-label="Добавить напоминание">${icon('plus',20)}</button></div>
+      <section><div class="band-inbox-heading"><h2>Напоминания</h2><time>${now.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}</time></div>
+        ${reminders.length?`<ul class="band-alerts">${reminders.map((item,index)=>{
+          const selected = selectedId===item.id;
+          const revealed = !privatePreview || (selected && revealedId===item.id);
+          const state = item.done?'Выполнено':item.once?'Один раз':'Ежедневно';
+          return `<li><button type="button" class="band-alert" data-band-index="${index}" aria-pressed="${selected}">
+            <span class="band-glyph">${icon('bell',19)}</span><span class="band-alert-label">
+              <strong${selected?' class="band-display-text"':''}>${revealed?esc(item.text):(selected?'Текст скрыт':'Напоминание')}</strong>
+              <small><time${selected?' class="band-display-time"':''}>${esc(item.time)}</time> · ${state}</small></span>${icon('right',18)}</button>
+            ${selected && privatePreview?`<div class="band-alert-actions"><button type="button" data-band-reveal aria-pressed="${revealed}">${revealed?'Скрыть текст':'Показать текст'}</button>
+              ${revealed?'<button type="button" data-band-details>Подробнее</button>':''}</div>`:''}</li>`;
+        }).join('')}</ul>`:'<p class="band-inbox-empty">Пока нет напоминаний на сегодня.</p>'}
+      </section><p class="band-footnote">Напоминания работают, пока приложение открыто.</p>
+      <button class="band-primary" type="button" data-band-plan>${icon('back')} Вернуться в план</button>
     </main>`;
   }
 
-  function runSignal(page, button) {
-    stopSignal?.();
-    const hero = page.querySelector('.band-hero');
-    const status = page.querySelector('[data-band-signal]');
-    hero.classList.add('band-ringing');
-    button.disabled = true;
-    status.textContent = 'Браслет подаёт сигнал поиска.';
-    const timer = setTimeout(() => {
-      hero.classList.remove('band-ringing');
-      button.disabled = false;
-      status.textContent = 'Сигнал завершён.';
-      stopSignal = undefined;
-    }, 3200);
-    stopSignal = () => {
-      clearTimeout(timer);
-      hero.classList.remove('band-ringing');
-      button.disabled = false;
-    };
-  }
-
-  function openInbox(inbox) {
-    const now = new Date();
-    const reminders = window.CurePlan.remindersForToday(S.data, now);
-    const heading = '<h2>Напоминания на сегодня</h2>';
-    if (!reminders.length) {
-      inbox.innerHTML = heading + '<p class="mut">Пока нет напоминаний на сегодня.</p><button type="button" class="ghost" data-band-plan>Добавить в «Мой план»</button>';
-      inbox.querySelector('[data-band-plan]').onclick = () => go('plan');
-      return;
-    }
-
-    const timeNow = tm(now);
-    let selected = reminders.findIndex(r => !r.done && r.time >= timeNow);
-    if (selected < 0) selected = reminders.findIndex(r => !r.done);
-    if (selected < 0) selected = 0;
-    const privatePreview = S.data.s?.hide === true;
-    let revealed = !privatePreview;
-    inbox.innerHTML = heading + `<div class="band-display" aria-live="polite" aria-atomic="true">
-        <span class="band-display-label">Экран браслета</span>
-        <strong class="band-display-time"></strong>
-        <p class="band-display-text"></p>
-      </div>
-      ${privatePreview ? '<button type="button" class="ghost band-reveal" data-band-reveal></button>' : ''}
-      <ul class="band-reminders">
-        ${reminders.map((r, i) => `<li><button type="button" class="band-reminder" data-band-index="${i}" aria-pressed="false">
-          <time>${esc(r.time)}</time><span>${privatePreview ? 'Напоминание' : esc(r.text)}</span>
-          ${r.done ? '<small>Готово</small>' : ''}
-        </button></li>`).join('')}
-      </ul>`;
-
-    const reveal = inbox.querySelector('[data-band-reveal]');
-    const choices = Array.from(inbox.querySelectorAll('[data-band-index]'));
-    function updateDisplay() {
-      const r = reminders[selected];
-      inbox.querySelector('.band-display-time').textContent = r.time;
-      inbox.querySelector('.band-display-text').textContent = revealed ? r.text : 'Текст скрыт';
-      choices.forEach((button, index) => button.setAttribute('aria-pressed', String(index === selected)));
-      if (reveal) {
-        reveal.textContent = revealed ? 'Скрыть текст' : 'Показать текст';
-        reveal.setAttribute('aria-pressed', String(revealed));
-      }
-    }
-    choices.forEach((button, i) => {
-      button.onclick = () => {
-        selected = i;
-        revealed = !privatePreview;
-        updateDisplay();
-      };
-    });
-    if (reveal) reveal.onclick = () => { revealed = !revealed; updateDisplay(); };
-    updateDisplay();
+  function openInbox() {
+    inboxOpen = true;
+    selectedId = null;
+    revealedId = null;
+    if (S.view === 'device') render();
+    else go('device',{resumeDevice:true});
   }
 
   function bind() {
-    stopSignal?.();
-    stopSignal = undefined;
-    if (S.view !== 'device') return;
-    const page = document.querySelector('.band-page');
-    const find = page?.querySelector('[data-band-find]');
-    if (!find) return;
-    find.onclick = () => runSignal(page, find);
-    const toggle = page.querySelector('[data-band-notifications]');
-    const inbox = page.querySelector('#band-notifications');
-    toggle.onclick = () => {
-      const open = inbox.hidden;
-      inbox.hidden = !open;
-      toggle.setAttribute('aria-expanded', String(open));
-      if (open) openInbox(inbox);
-      else inbox.replaceChildren();
+    if (S.view !== 'device') {
+      inboxOpen=false;
+      selectedId=revealedId=null;
+      return;
+    }
+    const main = document.querySelector('main.band-page');
+    if (!main) return;
+    const back = main.querySelector('[data-pulse-back]');
+    if (back) back.onclick = () => {
+      if (inboxOpen) {inboxOpen=false; selectedId=revealedId=null; render();}
+      else go(S.deviceBack || 'prof');
     };
+    if (!inboxOpen) {
+      const find = main.querySelector('[data-band-find]');
+      if (find) {
+        const dialog=main.querySelector('.band-dialog');
+        find.onclick=()=>dialog.showModal();
+        dialog.querySelector('[data-band-stop]').onclick=()=>dialog.close();
+        dialog.onclose=()=>{if(find.isConnected)find.focus();};
+        main.querySelector('[data-band-notifications]').onclick=openInbox;
+      }
+      return;
+    }
+
+    main.querySelector('[data-band-plan]').onclick=()=>go('plan');
+    main.querySelector('[data-band-add]').onclick=()=>window.CurePlan.addReminder();
+    const reminders=window.CurePlan.remindersForToday(S.data,new Date());
+    main.querySelectorAll('[data-band-index]').forEach(button=>{
+      button.onclick=()=>{
+        const item=reminders[Number(button.dataset.bandIndex)];
+        if (!item) return;
+        if (S.data.s?.hide !== true) {
+          window.CurePlan.openReminder(item.id,'device');
+          return;
+        }
+        selectedId=item.id;
+        revealedId=null;
+        render();
+        document.querySelector('[data-band-reveal]')?.focus({preventScroll:true});
+      };
+    });
+    const reveal=main.querySelector('[data-band-reveal]');
+    if (reveal) reveal.onclick=()=>{
+      revealedId = revealedId===selectedId ? null : selectedId;
+      render();
+      document.querySelector('[data-band-reveal]')?.focus({preventScroll:true});
+    };
+    const detail=main.querySelector('[data-band-details]');
+    if (detail) detail.onclick=()=>window.CurePlan.openReminder(selectedId,'device');
   }
 
-  window.CureBand = { render, bind };
+  window.CureBand = {render:()=>inboxOpen?inboxMarkup():dashboard(),bind,openInbox,modelName};
 })();

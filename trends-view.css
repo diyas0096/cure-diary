@@ -1,0 +1,70 @@
+.trends-view {
+  --line: var(--pulse-edge);
+  --card: var(--pulse-paper);
+  --mut: var(--pulse-sub);
+  --bor: var(--pulse-ink);
+  --cher: var(--pulse-red);
+  --tr: var(--pulse-blush);
+  --ts: var(--pulse-sage);
+  --tb: var(--pulse-sky);
+  --tl: var(--pulse-lilac);
+  color: var(--pulse-fg);
+  background: var(--pulse-bg);
+}
+.trends-heading { flex-wrap: wrap; gap: 0 8px; }
+.trends-week { display: flex; align-items: center; margin-inline-start: auto; }
+.trends-week .mono { color: var(--bor); text-align: center; }
+.trends-week button { padding: 0 4px; justify-content: center; }
+.trends-week button svg { width: 15px; height: 15px; }
+.trends-week button:disabled { opacity: .32; cursor: default; }
+.trends-tabs { padding: 3px; }
+#shell .trends-tabs button { color: var(--mut); }
+#shell .trends-tabs button.on { background: var(--bor); color: var(--pulse-paper); }
+.trends-content { display: grid; gap: 14px; margin-bottom: 14px; }
+#shell .trends-chart, .trends-summary, #shell .trends-sources {
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.trends-average {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.trends-average img { width: 86px; height: 86px; border-radius: 11px; object-fit: cover; }
+.trends-average p { margin: 0 0 3px; color: var(--mut); font-size: 14px; }
+.trends-average strong { font: 700 28px/1.2 Manrope, sans-serif; }
+.trends-average small { font-size: 14px; font-weight: 500; }
+.trends-plot { margin: 10px 0 12px; }
+.trends-plot svg { display: block; width: 100%; }
+.trends-plot text { font-family: Manrope, sans-serif; }
+.trends-plot text:last-child { fill: var(--cher); font-weight: 700; }
+.trends-days {
+  min-height: 46px;
+  border-radius: 12px;
+  font-size: 14px;
+  background: var(--metric-tint);
+  color: var(--bor);
+}
+.trends-days svg, .trends-summary h3 svg { width: 18px; height: 18px; }
+.trends-summary {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 142px;
+  background: var(--metric-tint);
+}
+.trends-summary h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; }
+.trends-summary p { margin: 8px 0 0; line-height: 1.45; }
+#shell .trends-sources { margin-bottom: 10px; }
+.trends-sources p { margin: 6px 0 10px; }
+@media (max-width: 699px) {
+  #shell > .trends-view { padding-inline: clamp(14px, 5vw, 20px); }
+}
+@media (min-width: 900px) {
+  .trends-content { grid-template-columns: minmax(0, 1.6fr) minmax(190px, 1fr); align-items: start; }
+  .trends-plot svg { max-height: 300px; }
+}

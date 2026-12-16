@@ -1,0 +1,65 @@
+@font-face{font-family:Lora;src:url("assets/pulse-fonts/lora-600.ttf") format("truetype");font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:Manrope;src:url("assets/pulse-fonts/manrope-500.ttf") format("truetype");font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:Manrope;src:url("assets/pulse-fonts/manrope-700.ttf") format("truetype");font-style:normal;font-weight:700;font-display:swap}
+:root[data-theme="dark"] .logo {filter:brightness(0) invert(80%) sepia(10%) saturate(1800%) hue-rotate(307deg)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo {filter:brightness(0) invert(80%) sepia(10%) saturate(1800%) hue-rotate(307deg)}}
+:root {
+  --pulse-bg:#f7f2e9;--pulse-paper:#fffcf6;--pulse-fg:#30292d;--pulse-ink:#59252d;
+  --pulse-sub:#74615c;--pulse-edge:#decec0;--pulse-red:#992c3d;--pulse-white:#fff;
+  --pulse-blush:#f2dada;--pulse-lilac:#e8e0ee;--pulse-sage:#dce7de;--pulse-sky:#dbe8eb;
+  --pulse-green:#406451;--pulse-purple:#6a517a;--pulse-blue:#396478;--pulse-neutral:#ede4da;
+}
+:root[data-theme="dark"] {
+  --pulse-bg:#1c171a;--pulse-paper:#2b2327;--pulse-fg:#fff4e6;--pulse-ink:#f6dfd3;
+  --pulse-sub:#ccb9b3;--pulse-edge:#514147;--pulse-red:#f5a6af;--pulse-white:#4b1421;
+  --pulse-blush:#532d39;--pulse-lilac:#43364e;--pulse-sage:#2b433d;--pulse-sky:#293f49;
+  --pulse-green:#a7d8be;--pulse-purple:#d8bceb;--pulse-blue:#a3d7ef;--pulse-neutral:#382e33;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --pulse-bg:#1c171a;--pulse-paper:#2b2327;--pulse-fg:#fff4e6;--pulse-ink:#f6dfd3;
+  --pulse-sub:#ccb9b3;--pulse-edge:#514147;--pulse-red:#f5a6af;--pulse-white:#4b1421;
+  --pulse-blush:#532d39;--pulse-lilac:#43364e;--pulse-sage:#2b433d;--pulse-sky:#293f49;
+  --pulse-green:#a7d8be;--pulse-purple:#d8bceb;--pulse-blue:#a3d7ef;--pulse-neutral:#382e33;
+}}
+#shell > .pulse-page {
+  color:var(--pulse-fg);background:var(--pulse-bg);font:500 15px/1.45 Manrope,system-ui,sans-serif;
+  --card:var(--pulse-paper);--ink:var(--pulse-fg);--bor:var(--pulse-ink);
+  --cher:var(--pulse-red);--btn:var(--pulse-red);--mut:var(--pulse-sub);--line:var(--pulse-edge);
+  --tr:var(--pulse-blush);--tl:var(--pulse-lilac);--ts:var(--pulse-sage);--tb:var(--pulse-sky);
+}
+.pulse-icon {display:inline-block;vertical-align:middle;flex:none}
+.pulse-theme {display:inline-flex;align-items:center;flex:none;padding:3px;border-radius:22px;background:var(--pulse-neutral);height:40px}
+.pulse-theme button,.pulse-back {
+  display:inline-grid;place-items:center;cursor:pointer;color:var(--pulse-sub);
+  font:inherit;border:0;background:transparent;min-width:40px;min-height:34px;border-radius:18px;
+}
+.pulse-theme button[aria-pressed="true"] {color:var(--pulse-red);background:var(--pulse-paper)}
+.pulse-header {position:relative;display:flex;align-items:center;justify-content:center;min-height:44px;margin-bottom:26px}
+#shell .pulse-header h2 {font:600 21px/1.2 Lora,Georgia,serif;color:var(--pulse-ink);margin:0;padding:0 46px;text-align:center}
+.pulse-back {position:absolute;inset-inline-start:0;width:40px;height:40px;border-radius:50%;background:var(--pulse-paper);color:var(--pulse-fg)}
+.pulse-page :focus-visible,.pulse-theme button:focus-visible {outline:2px solid var(--pulse-red);outline-offset:3px}
+@media(max-width:899px){#shell > .pulse-page {padding-inline:20px}}
+@media(max-width:350px){#shell > .pulse-page {padding-inline:14px}}
+
+
+/* Figma overview. The two illustrated pairs share the same daily data as the charts. */
+.cure-overview .overview-metrics {display:grid;gap:12px;margin-bottom:14px}
+#shell .cure-overview .overview-pair {margin:0;padding:0 14px;border-radius:18px;background:var(--pulse-paper);border-color:var(--pulse-edge)}
+#shell .overview-pair .row {min-height:104px;padding:14px 0;gap:12px}
+#shell .overview-pair .ic {width:70px;height:70px;border-radius:50%}
+.overview-pair .grow {display:grid;gap:2px}
+.overview-pair .grow .mut {font:500 15px/1.35 Manrope,system-ui,sans-serif;color:var(--pulse-sub)}
+.overview-pair .big {color:var(--pulse-fg);font:700 23px/1.2 Manrope,system-ui,sans-serif}
+.overview-pair .big small {font-size:13px}
+.overview-source {font-size:11px;color:var(--pulse-sub)}
+.overview-pair .row>svg:last-child {width:15px;height:15px;color:var(--pulse-red)}
+.overview-pair .row>svg[aria-hidden="true"] {max-width:22%;flex-shrink:1}
+#shell .cure-overview .banner .btn.s {background:var(--pulse-red);color:var(--pulse-white);border-radius:22px;min-height:44px}
+@media(max-width:699px) {
+  #shell>.cure-overview{padding-inline:20px}
+  .cure-overview .top .logo{height:38px}
+  #shell .cure-overview .banner{min-height:122px;padding:16px 18px}
+  #shell .cure-overview .banner h2{font-size:22px}
+}
+@media(max-width:355px){#shell .overview-pair .ic{width:54px;height:54px}#shell .overview-pair .row{gap:6px;min-height:88px}.overview-pair .big{font-size:18px}}
+@media(min-width:900px){.cure-overview .overview-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#shell .overview-pair .ic{width:62px;height:62px}}

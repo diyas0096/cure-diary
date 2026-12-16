@@ -7,6 +7,7 @@ const app = pathToFileURL(path.join(__dirname, '..', 'Cure.html')).href;
 const goals = { age: '25', pulse: '68', sleep: '8', steps: '6500', water: '6' };
 const reminder = 'Выпить стакан воды';
 const updatedReminder = 'Прогуляться после обеда';
+const noteTitle = 'Совет врача';
 const note = 'Обсудить записи дневника на следующем приёме';
 
 async function run(browser) {
@@ -37,6 +38,7 @@ async function run(browser) {
   };
 
   try {
+    await page.clock.setFixedTime(new Date('2026-12-15T07:00:00+05:00'));
     await page.goto(app);
     await click('[data-mode="up"]');
     await click('[data-fake]');
@@ -47,8 +49,14 @@ async function run(browser) {
     })) await element('#' + id).fill(value);
     await click('#sub');
     await tab('plan');
+    await click('[data-pulse-theme="dark"]');
+    assert.equal(await element('html').getAttribute('data-theme'), 'dark');
     await click('[data-plan-open="goals"]');
     for (const [name, value] of Object.entries(goals)) await form('goals').locator('[name="' + name + '"]').fill(value);
+    const age = form('goals').locator('[name="age"]');
+    await page.getByRole('button', {name:'Увеличить: Возраст'}).click();
+    assert.equal(await age.inputValue(), '26');
+    await page.getByRole('button', {name:'Уменьшить: Возраст'}).click();
     await submit('goals');
     await layoutFits();
     await tab('home');
@@ -65,14 +73,16 @@ async function run(browser) {
     await submit('reminder');
     await textVisible(reminder);
     await click('[data-plan-open="note"]');
-    await form('note').locator('[name="kind"]').selectOption('doctor');
+    await form('note').getByText('От врача', {exact:true}).click();
+    await form('note').locator('[name="title"]').fill(noteTitle);
     await form('note').locator('[name="text"]').fill(note);
     await submit('note');
-    await textVisible(note);
+    await textVisible(noteTitle);
     const persisted = await page.evaluate(() => localStorage.getItem('cure.db'));
     assert.ok(persisted);
-    for (const secret of [note, reminder, password]) assert.ok(!persisted.includes(secret));
+    for (const secret of [note, noteTitle, reminder, password]) assert.ok(!persisted.includes(secret));
 
+    await click('[data-plan-detail]');
     await click('[data-plan-toggle]');
     await page.waitForFunction(() => document.querySelector('[data-plan-toggle]')?.getAttribute('aria-pressed') === 'true');
     await page.reload();
@@ -80,23 +90,35 @@ async function run(browser) {
     await element('#pw').fill(password);
     await click('#sub');
     await tab('plan');
-    await textVisible(note);
+    await textVisible(noteTitle);
+    assert.equal(await element('html').getAttribute('data-theme'), 'dark');
+    await click('[data-pulse-theme="light"]');
+    assert.equal(await element('html').getAttribute('data-theme'), 'light');
+    await click('[data-plan-detail]');
     assert.equal(await element('[data-plan-toggle]').getAttribute('aria-pressed'), 'true');
     await click('[data-plan-toggle]');
     await page.waitForFunction(() => document.querySelector('[data-plan-toggle]')?.getAttribute('aria-pressed') === 'false');
+    await click('[data-pulse-back]');
     await click('[data-plan-open="goals"]');
     for (const [name, value] of Object.entries(goals)) {
       assert.equal(await form('goals').locator('[name="' + name + '"]').inputValue(), value);
     }
     await submit('goals');
 
+    await click('[data-tab="prof"]');
     await click('[data-go="device"]');
     await click('[data-scan]');
     await click('[data-pair]');
     await click('[data-sync]');
     await page.getByText(/Синхронизировано.*Сохранено на устройстве/).waitFor();
     await click('[data-band-find]');
-    await textVisible('Браслет подаёт сигнал поиска.');
+    await page.getByRole('dialog').waitFor();
+    await textVisible('Браслет подаёт сигнал');
+    await click('[data-band-stop]');
+    await page.getByRole('dialog').waitFor({state:'hidden'});
+    const photo=page.locator('.band-page img');
+    await photo.evaluate(img=>img.decode());
+    assert.ok(await photo.evaluate(img=>img.naturalWidth > 0));
     await click('[data-band-notifications]');
     await layoutFits();
 
@@ -118,36 +140,60 @@ async function assertBandAndEdits(page, { click, form, submit, textVisible, layo
   assert.equal(await message.innerText(), 'Текст скрыт');
   await click('[data-band-reveal]');
   assert.equal(await message.innerText(), reminder);
-  assert.equal(await page.locator('.band-page img').first().evaluate(img => img.complete && img.naturalWidth > 0), true);
+
   await page.setViewportSize({ width: 1250, height: 850 });
   await layoutFits();
 
-  await page.getByRole('button', { name: 'Назад' }).click();
+  await click('[data-band-details]');
+  await textVisible(reminder);
+  await click('[data-pulse-back]');
+  await message.waitFor();
+  await click('[data-pulse-back]');
+  await click('[data-pulse-back]');
+  await page.getByRole('heading',{name:'Профиль',exact:true}).waitFor();
+  await click('[data-go="device"]');
+  await click('[data-band-notifications]');
+  await click('[data-band-plan]');
+  await click('[data-plan-detail]');
   await click('[data-plan-edit-reminder]');
   await form('reminder').locator('[name="time"]').fill('13:30');
+  await form('reminder').getByText('Один раз', {exact:true}).click();
   await form('reminder').locator('[name="text"]').fill(updatedReminder);
   await submit('reminder');
   await textVisible(updatedReminder);
+  await page.getByText(/Один раз.*15 декабря/).waitFor();
+  await click('[data-pulse-back]');
   await click('[data-plan-edit-note]');
+  assert.equal(await form('note').locator('[name="title"]').inputValue(), noteTitle);
+  assert.equal(await form('note').locator('[name="text"]').inputValue(), note);
   const anotherNote = 'Взять дневник на встречу';
-  await form('note').locator('[name="kind"]').selectOption('personal');
+  await form('note').getByText('Личная', {exact:true}).click();
+  await form('note').locator('[name="title"]').fill('Встреча');
   await form('note').locator('[name="text"]').fill(anotherNote);
   await submit('note');
-  await textVisible(anotherNote);
+  await textVisible('Встреча');
   await click('[data-go="device"]');
   await click('[data-band-notifications]');
   await click('[data-band-reveal]');
   assert.equal(await message.innerText(), updatedReminder);
   assert.equal(await time.innerText(), '13:30');
 
-  await page.getByRole('button', { name: 'Назад' }).click();
-  for (const kind of ['reminder', 'note']) {
-    await click('[data-plan-edit-' + kind + ']');
-    page.once('dialog', dialog => dialog.accept());
-    await form(kind).locator('[data-plan-delete]').click();
-    await form(kind).waitFor({ state: 'detached' });
-    assert.equal(await page.locator('[data-plan-edit-' + kind + ']').count(), 0);
-  }
+  await page.clock.setFixedTime(new Date('2026-12-16T07:00:00+05:00'));
+  await click('[data-pulse-back]');
+  await click('[data-band-notifications]');
+  await textVisible('Пока нет напоминаний на сегодня.');
+  await click('[data-band-plan]');
+  await click('[data-plan-list="inbox"]');
+  await click('[data-plan-detail]');
+  page.once('dialog', dialog => dialog.accept());
+  await click('[data-plan-delete]');
+  await textVisible('Пока нет напоминаний.');
+  await click('[data-pulse-back]');
+  await click('[data-plan-edit-note]');
+  page.once('dialog', dialog => dialog.accept());
+  await click('[data-plan-delete]');
+  await form('note').waitFor({state:'detached'});
+  assert.equal(await page.locator('[data-plan-edit-note]').count(), 0);
   await click('[data-go="device"]');
   await click('[data-band-notifications]');
   await textVisible('Пока нет напоминаний на сегодня.');

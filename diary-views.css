@@ -1,0 +1,184 @@
+#shell > main.wellbeing-view {
+  padding: 18px 18px 22px;
+  background: var(--pulse-bg);
+  color: var(--pulse-fg);
+}
+#shell > main.wellbeing-view > .wellbeing-body {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.wellbeing-view h1, .wellbeing-view h2, .wellbeing-view h3 {
+  margin: 0;
+  color: var(--pulse-ink);
+  font: 600 20px/1.2 Lora, Georgia, serif;
+}
+.wellbeing-view button { font-family: Manrope, system-ui, sans-serif; cursor: pointer; }
+.wellbeing-view button:focus-visible { outline: 3px solid var(--pulse-red); outline-offset: 2px; }
+.wellbeing-view .wellbeing-card {
+  border: 1px solid var(--pulse-edge);
+  border-radius: 15px;
+  background: var(--pulse-paper);
+}
+.wellbeing-view .wellbeing-caption, .wellbeing-view .diary-day, .diary-entry time {
+  color: var(--pulse-sub);
+  font: 500 10px/1.5 ui-monospace, monospace;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+.wellbeing-view .wellbeing-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 18px 16px;
+  text-align: left;
+  background: #ead1ce var(--bn) center/cover no-repeat;
+  border: 0;
+  border-radius: 13px;
+  color: #57242d;
+}
+.wellbeing-view .wellbeing-banner h2,
+.wellbeing-view .diary-banner strong { color: #57242d; font: 600 21px/1.25 Lora, Georgia, serif; }
+.wellbeing-view .diary-header, .wellbeing-view .mark-header {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.diary-header {
+  justify-content: space-between;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--pulse-edge);
+}
+#shell .diary-header h1 { font-size: 29px; }
+.diary-header button, .mark-header button {
+  height: 41px;
+  width: 41px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+}
+.diary-header button { background: var(--pulse-red); color: var(--pulse-white); }
+.wellbeing-view .diary-day {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0 14px;
+}
+.diary-day span { color: var(--pulse-ink); }
+.wellbeing-view .diary-banner { min-height: 114px; margin-bottom: 13px; }
+.wellbeing-view .diary-banner strong { font-size: 18px; }
+.diary-banner span { display: inline-flex; align-items: center; gap: 6px; color: #8e2435; font-size: 13px; font-weight: 700; }
+.diary-metrics { padding: 10px 14px; }
+.diary-metric {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto 14px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 62px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--pulse-fg);
+  text-align: left;
+}
+.diary-metric + .diary-metric, .diary-entry + .diary-entry { border-top: 1px solid var(--pulse-edge); }
+.diary-metric img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; }
+.diary-metric-name { display: grid; gap: 2px; }
+.diary-metric-name strong { font-size: 14px; }
+.diary-metric-name small { color: var(--pulse-sub); font-size: 10px; }
+.diary-metric-value { font-size: 12px; white-space: nowrap; font-weight: 700; }
+.diary-metric svg.i { width: 13px; height: 13px; color: var(--pulse-red); }
+.diary-entries { margin-top: 12px; padding: 0 16px; }
+.diary-entry { display: flex; align-items: center; gap: 11px; min-height: 70px; padding: 10px 0; }
+.diary-entry time { margin-left: auto; }
+.diary-face { display: grid; place-items: center; flex: 0 0 40px; height: 40px; border-radius: 50%; background: var(--pulse-sage); }
+.diary-entry h3 { font-size: 17px; }
+.diary-entry p, .mark-private, .diary-empty { color: var(--pulse-sub); font-size: 12px; }
+.diary-empty { margin: 18px auto 0; text-align: center; }
+.mark-header { position: relative; justify-content: center; margin-bottom: 16px; }
+.mark-header button { position: absolute; left: 0; background: var(--pulse-paper); color: var(--pulse-fg); }
+#shell .mark-header h1 { font-size: 17px; }
+.wellbeing-view .mark-banner { min-height: 108px; margin-bottom: 14px; }
+.mark-banner .wellbeing-caption { color: #57242d; }
+.mark-banner .wellbeing-caption span { margin: 0 12px; }
+.mark-card { padding: 17px 17px 21px; margin-bottom: 11px; }
+#shell .mark-card h2 { margin-bottom: 15px; font-size: 18px; }
+.mark-choices { display: grid; gap: 8px; }
+.mark-moods { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.mark-energy { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mark-choices button {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pulse-fg);
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.mark-choices .mark-symbol {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--pulse-edge);
+  background: var(--pulse-bg);
+}
+.mark-moods .mark-symbol { width: min(100%, 50px); aspect-ratio: 1; border-radius: 50%; }
+.mark-moods .mark-symbol svg { stroke: currentColor; fill: none; }
+.mark-moods [data-mood="0"] .mark-symbol { color: var(--pulse-red); }
+.mark-moods [data-mood="1"] .mark-symbol,
+.mark-energy [data-en="0"] .mark-symbol { color: #a35325; }
+.mark-moods [data-mood="2"] .mark-symbol { color: var(--pulse-purple); }
+.mark-moods [data-mood="4"] .mark-symbol { color: var(--pulse-blue); }
+.mark-energy [data-en="2"] .mark-symbol { color: var(--pulse-green); }
+.mark-energy button { font-size: 12px; }
+.mark-energy .mark-symbol { width: 100%; min-height: 50px; border-radius: 13px; }
+.mark-energy .mark-symbol svg { width: 23px; }
+.mark-choices button[aria-pressed="true"] { color: var(--pulse-red); font-weight: 700; }
+.mark-choices button[aria-pressed="true"] .mark-symbol {
+  background: var(--pulse-blush);
+  border-color: currentColor;
+  color: var(--pulse-red);
+}
+.mark-summary { margin: 29px auto; text-align: center; }
+.mark-summary p { margin-top: 4px; color: var(--pulse-ink); font: italic 600 17px/1.4 Lora, Georgia, serif; }
+.mark-save {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--pulse-red);
+  color: var(--pulse-white);
+  font-size: 15px;
+  font-weight: 700;
+}
+.mark-save:disabled { opacity: .65; cursor: wait; }
+.mark-private { display: flex; justify-content: center; align-items: center; gap: 7px; margin: 19px auto 0; }
+.mark-private .i { width: 15px; height: 15px; }
+@media (min-width: 700px) {
+  #shell > main.wellbeing-view { padding: 30px clamp(24px, 4vw, 56px) 40px; }
+  .wellbeing-view .wellbeing-banner { padding-left: 24px; }
+  .wellbeing-view .diary-banner { min-height: 136px; }
+}
+@media (min-width: 900px) {
+  #shell > main.mark-view { margin-left: 0; }
+}
+@media (max-width: 340px) {
+  #shell > main.wellbeing-view { padding-inline: 12px; }
+  .mark-card { padding-inline: 10px; }
+  .mark-moods { gap: 4px; }
+}

@@ -20,11 +20,11 @@ function testStorage() {
    }
   }
  };
- const stub={innerHTML:'',append(){},setAttribute(){},remove(){},classList:{toggle(){}},style:{setProperty(){}}};
+ const stub={innerHTML:'',append(){},getAttribute(){return null},setAttribute(){},remove(){},classList:{toggle(){}},style:{setProperty(){}}};
  const dom={addEventListener(){},documentElement:stub,querySelector:s=>s==='#shell'?stub:null,querySelectorAll:()=>[],createElement:()=>({...stub}),createTextNode:s=>s};
  const factory={createClient:()=>sbMock};
  const ctx=vm.createContext({console,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,document:dom,setInterval:()=>0,clearInterval(){},setTimeout(){},localStorage:store,supabase:factory,window:{supabase:factory},assert});
- for(const name of ['plan.js','band.js']){
+ for(const name of ['pulse.js','plan.js','band.js']){
    const moduleFile=require('node:path').join(__dirname,'..',name);
    vm.runInContext(fs.readFileSync(moduleFile,'utf8'),ctx);
  }

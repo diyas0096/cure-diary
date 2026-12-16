@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <title>Cure — дневник самочувствия</title>
 <meta name="claude:search" content="Cure — дневник самочувствия с вышитыми иллюстрациями. Регистрация по ИИН и телефону, вход по паролю, отметки настроения и энергии, графики пульса, сна, шагов и воды. Данные шифруются в браузере (AES-GCM). Диагнозов не ставит.">
+<meta name="theme-color" content="#f7f2e9">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Lora:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="vendor/supabase.js"></script>
 <script src="vendor/xlsx.full.min.js"></script>
 <style>
@@ -361,11 +362,16 @@ nav { flex-shrink: 0; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 .history-day {margin:0 0 10px}
 .import-dates input,.history-day input {min-width:0;min-height:38px;max-width:100%;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
 </style>
+<link rel="stylesheet" href="pulse.css">
+<link rel="stylesheet" href="diary-views.css">
+<link rel="stylesheet" href="trends-view.css">
+<link rel="stylesheet" href="profile-view.css">
 <link rel="stylesheet" href="plan.css">
 <link rel="stylesheet" href="band.css">
 </head>
 <body>
 <div id="shell"></div>
+<script src="pulse.js"></script>
 <script src="plan.js"></script>
 <script src="band.js"></script>
 <script src="apple-metrics.js"></script>
@@ -546,8 +552,8 @@ function chart(key) {
   const upper = ticks[ticks.length - 1];
   const x = day => 49 + day * 46;
   const y = value => 150 - 137 * (value - ticks[0]) / (upper - ticks[0]);
-  const unit = {pulse: '', sleep: ' ч', steps: '', water: ' л'}[key];
-  const grid = ticks.map(value => `<line x1="49" x2="325" y1="${y(value)}" y2="${y(value)}" stroke="var(--line)"/><text x="44" y="${y(value) + 3}" text-anchor="end" font-size="9" fill="var(--mut)">${ru(value)}${unit}</text>`).join('');
+  const tickLabel = value => key === 'sleep' ? hm(value).replace(/ 0 мин$/, '').replace(/ мин$/, '') : ru(value) + (key === 'water' ? ' л' : '');
+  const grid = ticks.map(value => `<line x1="49" x2="325" y1="${y(value)}" y2="${y(value)}" stroke="var(--line)"/><text x="44" y="${y(value) + 3}" text-anchor="end" font-size="10" fill="var(--mut)">${tickLabel(value)}</text>`).join('');
   const labels = dates.map((date, day) => `<text x="${x(day)}" y="174" text-anchor="middle" font-size="10" fill="var(--mut)">${DN[date.getDay()]}</text>`).join('');
   const summary = dates.map((date, day) => `${fmtD(date)} — ${Number.isFinite(values[day]) ? metric.f(values[day]) + ' ' + U[key] : 'нет записи'}`).join(', ');
   return `<svg viewBox="0 0 340 180" width="100%" role="img" aria-label="${metric.n}. ${summary}">${grid}${plotMarks(values, x, y)}${labels}</svg>`;
@@ -654,35 +660,142 @@ ${fld('pw2','Подтвердите пароль',{t:'password',pw:1,a:'autocomp
 <div class="f bad" id="f-form" style="display:none"><div class="e" data-e style="font-size:13px;margin:0 0 8px"></div></div>
 <button class="btn w" id="sub">${reg?'Создать аккаунт':'Войти'} ${ic('next')}</button>${reg?'':'<button class="btn w o" style="margin-top:8px" type="submit" value="restore" formnovalidate>Открыть облачную копию</button>'}</form>
 <p class="mut" style="text-align:center;margin-top:16px">Cure не ставит диагнозов и не заменяет врача.</p></main>`},
-home(){const D=S.data,n=D.p.first;return `<main><div class="top"><img class="logo" src="${IMG.logo}" alt="Cure"><div style="display:flex;gap:10px;align-items:center"><span class="mono">${today.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'})}</span><div class="ava">${n[0].toUpperCase()}</div></div></div>
-<div class="banner"><h2>Как вы, ${n}?</h2><button class="btn s" data-go="mark">Отметить ${ic('plus')}</button></div>
+home(){const n=S.data.p.first;return `<main class="cure-overview"><div class="top"><img class="logo" src="${IMG.logo}" alt="Cure"><div style="display:flex;gap:10px;align-items:center"><span class="mono">${new Date().toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'})}</span><div class="ava">${esc(n.charAt(0).toUpperCase())}</div></div></div>
+<div class="banner"><h2>Как вы, ${esc(n)}?</h2><button class="btn s" data-go="mark">Отметить ${ic('plus')}</button></div>
 <div id="home-reminders" aria-live="polite"></div>
 <div class="sec"><h2>Мой день</h2><button class="ghost" data-tab="dyn">За неделю ${ic('up')}</button></div>
-<div class="card">${Object.keys(M).map(k=>{const m=M[k],v=m.v[6];return `<button class="row" data-m="${k}"><div class="ic" style="background-image:url(${IMG[k]})"></div><div class="grow"><div class="mut">${m.n} · ${srcLabel(k)}</div><div class="big">${m.f(v)} <small>${U[k]}</small></div></div>${spark(m.v)}${ic('next')}</button>`}).join('')}</div><div class="card" style="padding:12px 16px"><div class="mono" style="margin-bottom:8px">Быстрая запись</div><div class="chips"><button class="btn s" data-q>+ стакан воды</button><button class="btn s o" data-go="live">Измерить пульс</button><button class="btn s o" data-e="sleep">Ввести сон</button></div></div></main>${tabs()}`},
-mark(){const k=S.mark;return `<main>${hdr(['Самочувствие','home'])}<div class="banner"><span class="mono">${fmtD(today)} / ${tm(Date.now())}</span><h2 style="margin-top:6px">Как вы сейчас?</h2></div>
-<div class="card"><h3 style="padding-top:12px">Настроение</h3><div class="moods">${MOODS.map((t,i)=>`<button class="${k.m==i?'on':''}" data-mood="${i}" aria-pressed="${k.m==i}"><span class="face">${face(i)}</span>${t}</button>`).join('')}</div></div>
-<div class="card"><h3 style="padding-top:12px">Уровень энергии</h3><div class="en">${ENERGY.map((t,i)=>`<button class="${k.e==i?'on':''}" data-en="${i}">${batt(i)}${t}</button>`).join('')}</div></div>
-<div class="pick"><span class="mono">Ваша отметка</span><p>${MOODS[k.m]} · ${ENERGY[k.e].toLowerCase()} энергия</p></div>
-<button class="btn w" data-save>Сохранить запись ${ic('check')}</button><p class="mut" style="text-align:center;margin-top:12px">${ic('lock')} Запись в личном зашифрованном дневнике</p></main>`},
-diary(){const E=[...S.data.e].sort((a,b)=>b.t-a.t),g={};E.forEach(e=>(g[dKey(e.t)]??=[]).push(e));
-const live=`<div class="card"><button class="row" data-go="mark" style="padding:10px 0"><div class="grow"><h3>Как вы сегодня?</h3><span class="mut">Сделать запись</span></div>${ic('plus')}</button></div>`;
-const met=`<div class="card">${Object.keys(M).map(k=>`<button class="row" data-m="${k}"><div class="ic" style="width:44px;height:44px;background-image:url(${IMG[k]})"></div><div class="grow"><b>${M[k].n}</b><div class="mut">${srcLabel(k)}</div></div><b>${M[k].f(M[k].v[6])} ${U[k]}</b>${ic('next')}</button>`).join('')}</div>`;
-return `<main><div class="top"><h1>Дневник</h1><button class="btn" data-go="mark" style="min-height:44px;width:44px;padding:0;border-radius:50%" aria-label="Новая запись">${ic('plus')}</button></div><span class="mono">Сегодня · ${fmtD(today)}</span><div style="height:8px"></div>${live}${met}
-${E.length?Object.entries(g).map(([d,L])=>`<div class="sec"><span class="mono">${fmtD(new Date(d))}</span></div><div class="card">${L.map(e=>`<div class="row" style="cursor:default"><span class="ico" style="background:var(--tr)">${face(e.m)}</span><div class="grow"><b>${MOODS[e.m]}</b><div class="mut">Энергия: ${ENERGY[e.e].toLowerCase()}</div></div><span class="mono">${tm(e.t)}</span></div>`).join('')}</div>`).join(''):'<p class="mut" style="text-align:center;margin:20px 0">Записей о самочувствии пока нет. Нажмите «+», чтобы сделать первую.</p>'}</main>${tabs()}`},
-dyn(){const k=S.metric,m=M[k],D=days();return `<main><div class="top"><h1>Динамика</h1><div style="display:flex;align-items:center;gap:2px"><button class="ghost" data-wk="-1" aria-label="Предыдущая неделя" style="padding:0 6px">${ic('back')}</button><span class="mono">${rng(D[0],D[6])}</span><button class="ghost" data-wk="1" aria-label="Следующая неделя" style="padding:0 6px" ${S.off?'':'disabled style="opacity:.3;padding:0 6px"'}>${ic('next')}</button></div></div>
-<label class="history-day">Перейти к дате <input type="date" data-history-date max="${window.CureImport.isoDay(new Date())}" value="${window.CureImport.isoDay(D[6])}"></label>
-<div class="seg">${Object.keys(M).map(x=>`<button class="${x==k?'on':''}" data-met="${x}">${M[x].n}</button>`).join('')}</div>
-<div class="card" style="padding:16px"><div style="display:flex;gap:14px;align-items:center"><div class="ic" style="width:88px;height:88px;border-radius:14px;background-image:url(${IMG[k]})"></div><div><div class="mut">${m.lab}</div><div class="big" style="font-size:30px">${m.avg(m.v)} <small>${U[k]}</small></div></div></div>
-<div style="margin-top:10px">${chart(k)}</div><button class="btn w" style="background:var(${m.tn});color:var(--bor);margin-top:6px" data-tbl>${ic('book')} Значения по дням</button>
-${S.tbl?`<table class="tbl">${days().map((d,i)=>`<tr><td>${DN[d.getDay()]}, ${fmtD(d)}</td><td>${m.f(m.v[i])} ${U[k]}</td><td class="mut">${sourceOnDay(k,d)}</td></tr>`).join('')}</table>`:''}</div>
-${k === 'sleep' ? sleepComparison(D, S.data.log) : ''}
-<div class="tint" style="background:var(${m.tn})"><h3 style="display:flex;gap:8px;align-items:center;margin-bottom:6px">${ic('spark')} За ${S.off?'выбранную':'эту'} неделю</h3>${m.v.some(x=>x!=null)?m.ins(m.v.filter(x=>x!=null), S.data.plan):'Пока нет данных за неделю.'}<span class="mut">${planMetricCaption(k, S.data.plan)}</span></div>
-<div class="card" style="padding:14px 16px"><div class="mono">Источники за неделю · ${[...new Set(D.map(d=>sourceOnDay(k,d)).filter(Boolean))].join(', ')||'нет записей'}</div><p style="margin:6px 0 10px">${SRC[k]}</p><div class="chips">${k=='pulse'?'<button class="btn s" data-go="live">Измерить пульс</button>':''}${k=='water'?'':!S.data.d?.on?'<button class="btn s" data-go="device">Подключить браслет</button>':''}<button class="btn s o" data-e="${k}">Ввести вручную</button><button class="btn s o" data-go="data">Импорт данных</button></div></div><p class="mut">Демо: показания браслета имитируются.</p></main>${tabs()}`},
-prof(){const p=S.data.p;return `<main><div class="top"><h1>Профиль</h1><img class="logo" src="${IMG.logo}" alt="Cure"></div><div class="banner"><span class="mono">Личный дневник</span><h2 style="margin-top:6px">${p.first}</h2></div>
-<h2 style="margin-bottom:10px">Мои данные</h2><div class="card">${[['Доступ к данным','Блокировка и приватность','shield','access','--ts'],['Мой браслет',S.data.d?.on?S.data.d.name+' · заряд '+S.data.d.bat+'%':'Браслет не подключён','watch','device','--tb'],['Импорт данных','Apple Health, Excel и CSV','upload','data','--ts'],['Мои записи','Самочувствие и энергия','book','diary','--tr'],['Биоданные','Измерения за семь дней','chart','dyn','--tb']].map(r=>`<button class="row" data-go="${r[3]}"><span class="ico" style="background:var(${r[4]})">${ic(r[2])}</span><div class="grow"><b>${r[0]}</b><div class="mut">${r[1]}</div></div>${ic('next')}</button>`).join('')}</div>
-<div class="card" style="padding:14px 16px"><div class="mono">Аккаунт</div><p style="margin-top:6px"><b>${p.last} ${p.first}</b></p><p class="mut">ИИН ${p.iin.slice(0,4)}••••${p.iin.slice(-2)} · ${fmtPhone(p.phone)}${p.email?' · '+p.email:''}</p></div>
-<div class="note" style="background:var(--tr)"><span><b>О дневнике.</b> Cure помогает следить за самочувствием и не ставит диагнозов. Показания браслета в демо имитируются.</span></div>
-<button class="btn w" style="background:var(--card);color:var(--cher);border:1.5px solid var(--cher)" data-out>${ic('out')} Выйти</button></main>${tabs()}`},
+<section class="overview-metrics" aria-label="Показатели за сегодня">
+${[['pulse','sleep'],['steps','water']].map(group=>`<div class="card overview-pair">${group.map(k=>{
+  const m=M[k], values=m.v, value=values[6], source=srcLabel(k);
+  const origin=source==='браслет'?'Демо · браслет':source;
+  return `<button class="row" type="button" data-m="${k}" aria-label="${m.n}, ${m.f(value)} ${U[k]}, ${origin}">
+    <span class="ic" style="background-image:url(${IMG[k]})"></span>
+    <span class="grow"><span class="mut">${m.n}</span><strong class="big">${m.f(value)} <small>${U[k]}</small></strong>${value!=null?'<small class="overview-source">'+origin+'</small>':''}</span>
+    ${spark(values)}${ic('next')}</button>`;
+}).join('')}</div>`).join('')}
+</section><div class="card" style="padding:12px 16px"><div class="mono" style="margin-bottom:8px">Быстрая запись</div><div class="chips"><button class="btn s" data-q>+ стакан воды</button><button class="btn s o" data-go="live">Измерить пульс</button><button class="btn s o" data-e="sleep">Ввести сон</button></div></div></main>${tabs()}`},
+mark() {
+  const {m, e} = S.mark;
+  const now = new Date();
+  const back = S.tab === 'diary' ? 'diary' : 'home';
+  return `<main class="wellbeing-view mark-view"><div class="wellbeing-body">
+    <header class="mark-header"><button type="button" data-go="${back}" aria-label="Назад">${ic('back')}</button><h1>Самочувствие</h1></header>
+    <section class="wellbeing-banner mark-banner"><div class="wellbeing-caption">${fmtD(now)} <span>/</span> ${tm(now)}</div><h2>Как вы сейчас?</h2></section>
+    <section class="wellbeing-card mark-card"><h2 id="mark-mood">Настроение</h2>
+      <div class="mark-choices mark-moods" role="group" aria-labelledby="mark-mood">
+        ${MOODS.map((label,i)=>`<button type="button" data-mood="${i}" aria-pressed="${m===i}"><span class="mark-symbol">${face(i)}</span>${label}</button>`).join('')}
+      </div>
+    </section>
+    <section class="wellbeing-card mark-card"><h2 id="mark-energy">Уровень энергии</h2>
+      <div class="mark-choices mark-energy" role="group" aria-labelledby="mark-energy">
+        ${ENERGY.map((label,i)=>`<button type="button" data-en="${i}" aria-pressed="${e===i}"><span class="mark-symbol">${batt(i)}</span>${label}</button>`).join('')}
+      </div>
+    </section>
+    <div class="mark-summary"><div class="wellbeing-caption">Ваша отметка</div><p>${MOODS[m]} · ${ENERGY[e].toLowerCase()} энергия</p></div>
+    <button type="button" class="mark-save" data-save>Сохранить запись ${ic('check')}</button>
+    <p class="mark-private">${ic('lock')} Запись в личном дневнике</p>
+  </div></main>`;
+},
+diary() {
+  const now = new Date();
+  const previous = new Date(now);
+  previous.setDate(previous.getDate() - 1);
+  const groups = new Map();
+  const todayKey = dKey(now), previousKey = dKey(previous);
+  for (const entry of [...S.data.e].sort((a,b)=>b.t-a.t)) {
+    const key = dKey(entry.t);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(entry);
+  }
+  function dayHeader(date, label) {
+    const formatted = fmtD(date) + (date.getFullYear()===now.getFullYear() ? '' : ' ' + date.getFullYear());
+    return `<h2 class="diary-day"><span>${label}</span><time>${formatted}</time></h2>`;
+  }
+  function entries(items) {
+    if (!items?.length) return '';
+    return `<div class="wellbeing-card diary-entries">${items.map(item=>`
+      <div class="diary-entry"><span class="diary-face">${face(item.m)}</span>
+        <div><h3>${MOODS[item.m]}</h3><p>Энергия: ${ENERGY[item.e].toLowerCase()}</p></div><time>${tm(item.t)}</time>
+      </div>`).join('')}</div>`;
+  }
+  const metrics = Object.entries(M).map(([key,metric])=>{
+    const value = metric.v[6];
+    const unit = value!=null && key!=='steps' && U[key] ? ' '+U[key] : '';
+    return `<button type="button" class="diary-metric" data-m="${key}"><img src="${IMG[key]}" alt="" width="44" height="44">
+      <span class="diary-metric-name"><strong>${metric.n}</strong><small>${srcLabel(key)}</small></span>
+      <span class="diary-metric-value">${metric.f(value)}${unit}</span>${ic('next')}</button>`;
+  }).join('');
+  const history = [...groups].filter(([key])=>key!==todayKey).map(([key,items])=>{
+    const date = new Date(items[0].t);
+    return dayHeader(date,key===previousKey ? 'Вчера' : date.toLocaleDateString('ru-RU',{weekday:'long'})) + entries(items);
+  }).join('');
+  return `<main class="wellbeing-view diary-view"><div class="wellbeing-body">
+    <header class="diary-header"><h1>Дневник</h1><button type="button" data-go="mark" aria-label="Новая запись">${ic('plus')}</button></header>
+    ${dayHeader(now,'Сегодня')}
+    <button type="button" class="wellbeing-banner diary-banner" data-go="mark"><strong>Как вы сегодня?</strong><span>${window.CurePulse.icon('edit',16)} Сделать запись</span></button>
+    <div class="wellbeing-card diary-metrics">${metrics}</div>
+    ${entries(groups.get(todayKey))}${history}
+    ${groups.size ? '' : '<p class="diary-empty">Пока нет записей о самочувствии. Нажмите «Сделать запись», чтобы добавить первую.</p>'}
+  </div></main>${tabs()}`;
+},
+dyn(){
+  const k=S.metric, m=M[k], D=days(), values=m.v;
+  const observed=values.filter(Number.isFinite);
+  const goal=planMetricCaption(k,S.data.plan);
+  const sources=[...new Set(D.map(day=>sourceOnDay(k,day)).filter(Boolean))];
+  return `<main class="trends-view" style="--metric-tint:var(${m.tn})">
+    <div class="top trends-heading"><h1>Динамика</h1>
+      <div class="trends-week">
+        <button class="ghost" data-wk="-1" aria-label="Предыдущая неделя">${ic('back')}</button>
+        <span class="mono">${rng(D[0],D[6])}</span>
+        <button class="ghost" data-wk="1" aria-label="Следующая неделя" ${S.off?'':'disabled'}>${ic('next')}</button>
+      </div>
+    </div>
+    <div class="seg trends-tabs" role="group" aria-label="Показатель">${Object.keys(M).map(x=>`<button class="${x===k?'on':''}" data-met="${x}" aria-pressed="${x===k}">${M[x].n}</button>`).join('')}</div>
+    <div class="trends-content">
+      <section class="card trends-chart" aria-label="${m.n}">
+        <div class="trends-average">
+          <img src="${IMG[k]}" alt="" width="86" height="86">
+          <div><p>${m.lab}</p><strong>${m.avg(values)}${observed.length&&U[k]?' <small>'+U[k]+'</small>':''}</strong></div>
+        </div>
+        <div class="trends-plot">${chart(k)}</div>
+        <button class="btn w trends-days" data-tbl aria-expanded="${S.tbl}">${ic('book')} Значения по дням</button>
+        ${S.tbl?`<table class="tbl" aria-label="Значения по дням"><tbody>${D.map((d,i)=>`<tr><td>${DN[d.getDay()]}, ${fmtD(d)}</td><td>${values[i]==null?'Нет записи':m.f(values[i])+' '+U[k]}</td><td class="mut">${sourceOnDay(k,d)}</td></tr>`).join('')}</tbody></table>`:''}
+      </section>
+      <section class="trends-summary">
+        <h3>${ic('spark')} За ${S.off?'выбранную':'эту'} неделю</h3>
+        <p>${observed.length?m.ins(observed,S.data.plan):'Пока нет данных за неделю.'}</p>
+        ${goal?`<p class="mut">${goal}</p>`:''}
+      </section>
+    </div>
+    ${k==='sleep'?sleepComparison(D,S.data.log):''}
+    <label class="history-day">Перейти к дате <input type="date" data-history-date max="${window.CureImport.isoDay(new Date())}" value="${window.CureImport.isoDay(D[6])}"></label>
+    <section class="card trends-sources">
+      <div class="mono">Источники за неделю · ${sources.join(', ')||'нет записей'}</div>
+      <p>${SRC[k]}</p><div class="chips">
+        ${k==='pulse'?'<button class="btn s" data-go="live">Измерить пульс</button>':''}
+        ${k!=='water'&&!S.data.d?.on?'<button class="btn s" data-go="device">Подключить браслет</button>':''}
+        <button class="btn s o" data-e="${k}">Ввести вручную</button><button class="btn s o" data-go="data">Импорт данных</button>
+      </div>
+    </section><p class="mut">Демо: показания браслета имитируются.</p>
+  </main>${tabs()}`},
+prof(){
+  const p=S.data.p, device=S.data.d;
+  const row=(title,subtitle,iconName,target,color)=>`<button type="button" class="row" data-go="${target}">
+    <span class="ico" style="background:var(${color})">${ic(iconName)}</span><span class="grow"><b>${title}</b><span class="mut">${esc(subtitle)}</span></span>${ic('next')}</button>`;
+  const bandStatus=device?.on ? window.CureBand.modelName(device)+' · Пульс, сон и шаги' : 'Браслет не подключён';
+  const accountDetails=[p.iin && 'ИИН '+p.iin.slice(0,4)+'••••'+p.iin.slice(-2),p.phone && fmtPhone(p.phone),p.email].filter(Boolean);
+  return `<main class="profile-view pulse-page"><div class="top"><h1>Профиль</h1><img class="logo" src="${IMG.logo}" alt="Cure"></div>
+  <div class="banner"><span class="mono">Личный дневник</span><h2>${esc(p.first)}</h2></div>
+  <section aria-labelledby="profile-data"><div class="profile-heading"><h2 id="profile-data">Мои данные</h2><button type="button" data-go="plan">Мой план ${ic('next')}</button></div>
+    <div class="card">${row('Доступ к данным','Блокировка и приватность','shield','access','--ts')}
+      ${row('Мои записи','Самочувствие и энергия','book','diary','--tr')}${row('Биоданные','Измерения за семь дней','chart','dyn','--tb')}</div>
+    <div class="card">${row('Мой браслет',bandStatus,'watch','device','--tl')}</div>
+    <div class="card">${row('Импорт данных','Apple Health, Excel и CSV','upload','data','--ts')}</div>
+  </section>
+  <details class="profile-account"><summary>Аккаунт</summary><b>${esc([p.last,p.first].filter(Boolean).join(' '))}</b><p class="mut">${esc(accountDetails.join(' · '))}</p></details>
+  <p class="profile-about">Показания демобраслета имитируются.<br>Cure не ставит диагнозов.</p>
+  <button class="profile-exit" type="button" data-out>Выйти из дневника ${ic('out')}</button></main>${tabs()}`},
 data(){return window.CureImport.screen()},
 live(){const on=S.data.d?.on,r=todayRec();return `<main>${hdr(['Пульс','dyn'])}<div style="text-align:center;padding:10px 0 20px"><div class="hb" id="hb">${ic('heart')}</div><div class="big" id="bpm" style="font-size:60px">${r.pulse??'—'}</div><div class="mut" id="bst">${on?'Нажмите «Измерить»: браслет считает пульс около 8 секунд':'Браслет не подключён'}</div></div>${on?'<button class="btn w" data-measure>Измерить пульс</button>':`<button class="btn w" data-go="device">Подключить браслет ${ic('next')}</button><button class="btn w o" style="margin-top:10px" data-e="pulse">Ввести вручную</button>`}<p class="mut" style="margin-top:14px;text-align:center">Демо: показания имитируются и не являются медицинскими.</p></main>`},
 entry(){const k=S.entry,r=todayRec(),T={pulse:'Пульс',sleep:'Сон',steps:'Шаги',water:'Вода'}[k];let b;
@@ -724,9 +837,13 @@ function updateReminderClock(){
 }
 document.addEventListener('visibilitychange',updateReminderClock);
 setInterval(updateReminderClock,15000);
-const go=v=>{
+const go=(v,{resumeDevice=false}={})=>{
   clearInterval(S.t);
-  if(v==='device' && S.view!=='device')S.deviceBack=S.view;
+  if(S.view==='plan' && v!=='plan')window.CurePlan.leave();
+  if(v==='device' && S.view!=='device'){
+    if(!resumeDevice){S.deviceBack=S.view;S.deviceTab=S.tab}
+    S.tab=S.deviceTab || 'prof';
+  }
   if(v!=='device'){clearTimeout(S.scanTimer);S.scan=0}
   if(v!=='dyn')S.off=0;
   if(S.view==='data' && v!=='data')window.CureImport.leave();
@@ -925,7 +1042,7 @@ if(k=='sleep'){v=(n('eh')||0)+(n('em')||0)/60;if(!(v>0&&v<=24))return $('#eerr')
 else{v=n('ev');const[lo,hi]=k=='pulse'?[30,220]:[0,100000];if(!(v>=lo&&v<=hi))return $('#eerr').textContent='Введите значение от '+lo+' до '+hi;v=Math.round(v)}
 r[k]=v;r.src[k]='manual';if(!await saveData())return;S.metric=k;go('dyn');notifySaved()});
 $$('[data-scan]').forEach(e=>e.onclick=()=>{S.scan=1;render();S.scanTimer=setTimeout(()=>{if(S.view==='device' && !S.data?.d?.on){S.scan=2;render()}},1800)});
-$$('[data-pair]').forEach(e=>e.onclick=async()=>{S.data.d={on:true,name:'Cure Band 4F2A',bat:Math.round(rnd(60,95)),tgt:[...Array(7)].map(()=>Math.round(rnd(3500,10500))),sync:null};sync();if(!await saveData())return;render();notifySaved('Браслет подключён')});
+$$('[data-pair]').forEach(e=>e.onclick=async()=>{S.data.d={on:true,name:'Pulse Band',bat:Math.round(rnd(60,95)),tgt:[...Array(7)].map(()=>Math.round(rnd(3500,10500))),sync:null};sync();if(!await saveData())return;render();notifySaved('Браслет подключён')});
 $$('[data-sync]').forEach(e=>e.onclick=async()=>{sync();if(!await saveData())return;render();notifySaved('Синхронизировано')});
 $$('[data-unpair]').forEach(e=>e.onclick=async()=>{S.data.d=null;S.scan=0;if(!await saveData())return;render();notifySaved('Браслет отключён')});
 $$('[data-measure]').forEach(e=>e.onclick=()=>{e.disabled=true;const hb=$('#hb'),b=$('#bpm'),st=$('#bst'),base=rnd(66,78),vals=[];let n=0;hb.classList.add('on');st.textContent='Измерение…';
